@@ -22,6 +22,8 @@ NAME_ROLES = {
 }
 
 LEGION_ID = 1536996293497458738 # feature only available on Legion's discord
+LEGIONS_BLOCKED_EXPRESSION = "hunorka"
+SYBAU = 1554155477946859571
 ############################################################
 @bot.event
 async def on_ready():
@@ -108,6 +110,40 @@ async def on_member_update(before, after):
             await after.add_roles(role, reason="Nickname prefix matched")
         except discord.HTTPException:
             logger.exception("COuld not give %s role to member %s", role_id, after.id)
+
+@bot.listen("on_message")
+async def delete_legions_expression(message):
+    guild = message.guild
+    if guild is None or guild.id != LEGION_ID or message.author.bot:
+        return
+
+    expression = LEGIONS_BLOCKED_EXPRESSION.casefold()
+    if not expression or expression not in message.content.casefold():
+        return
+
+    logger = logging.getLogger("discord")
+    role = guild.get_role(SYBAU)
+    if role is None:
+        logger.warning("Legions filter role %s was not found.", SYBAU)
+        return
+
+    try:
+        await message.delete()
+    except discord.NotFound:
+        return
+    except discord.HTTPException:
+        logger.exception("Could not delete filtered message %s.", message.id)
+        return
+
+    try:
+        await message.channel.send(
+            role.mention,
+            allowed_mentions=discord.AllowedMentions(
+                roles=[role], users=False, everyone=False
+            ),
+        )
+    except discord.HTTPException:
+        logger.exception("Deleted message %s, but could not post the role tag.", message.id)
 
 ############################################################
 bot.run(token, log_level=logging.INFO)
