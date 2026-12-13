@@ -18,7 +18,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 ############################################################
 NAME_ROLES = {
     "[ELI]" : 1574759603311218738, # legion role id
-    "[ACT]" : 1574759727961874462 # act role id
+    "[GOO]" : 1581685385489158297 # goobed role id
 }
 
 LEGION_ID = 1536808225758912702 # server id, feature only available on Legion's discord
